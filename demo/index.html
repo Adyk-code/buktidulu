@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuktiDulu — demo lokal</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  textarea, input { width: 100%; padding: .6rem; margin: .3rem 0 1rem; box-sizing: border-box; }
+  button { padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  #hasil { margin-top: 1.2rem; padding: 1rem; border-radius: 8px; display: none; }
+  .supported { background: #e6f4ea; } .blocked { background: #fce8e6; } .abstain { background: #fef7e0; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+<h1>BuktiDulu</h1>
+<p>Penjaga klaim riset: angka tanpa sitasi diblokir, bukti kosong wajib abstain.
+<small>Demo lokal offline — prototipe, belum terhubung Future AGI. Contoh di bawah sintetis.</small></p>
+
+<label>Klaim</label>
+<input id="klaim" value="Juara satu menerima hadiah $5.000.">
+<label>Sumber</label>
+<textarea id="sumber" rows="4">Pool hadiah total program adalah $5.000. Juara satu menerima hadiah $250. Juara dua menerima $150.</textarea>
+<button onclick="cek()">Cek klaim</button>
+<div id="hasil"></div>
+
+<script>
+const STOP = new Set("yang dan di ke dari untuk adalah ini itu dengan pada atau akan tidak ada juga dalam sebesar senilai total".split(" "));
+const words = t => new Set((t.toLowerCase().match(/[a-z][a-z-]{2,}/g) || []).filter(w => !STOP.has(w)));
+function numbers(t) {
+  return (t.match(/\$?\s?\d[\d.,]*%?/g) || []).map(s => {
+    let x = s.replace(/[$%\s]/g, "");
+    if (x.includes(",") && x.includes(".")) x = x.replace(/\./g, "").replace(",", ".");
+    else if (x.includes(",")) x = x.split(",").pop().length === 3 ? x.replace(/,/g, "") : x.replace(",", ".");
+    else if (x.includes(".") && x.split(".").slice(1).every(p => p.length === 3)) x = x.replace(/\./g, "");
+    return { raw: s.trim(), val: parseFloat(x) };
+  }).filter(n => !isNaN(n.val));
+}
+function cek() {
+  const claim = document.getElementById("klaim").value;
+  const src = document.getElementById("sumber").value;
+  const box = document.getElementById("hasil");
+  const sentences = src.split(/(?<=[.!?;])\s+|\n+/).filter(s => s.trim());
+  const cw = words(claim);
+  let cited = [], uncited = [], contradicted = false;
+  for (const n of numbers(claim)) {
+    let best = null;
+    for (const sent of sentences) {
+      const overlap = [...cw].filter(w => words(sent).has(w));
+      const same = numbers(sent).some(m => Math.abs(m.val - n.val) < 1e-9);
+      if (same && (overlap.length >= 2 || overlap.length / Math.max(cw.size, 1) >= 0.34)) best = sent;
+      else if (!same && numbers(sent).length && overlap.length >= 2 && overlap.length / Math.max(cw.size, 1) >= 0.34) contradicted = true;
+    }
+    (best ? cited : uncited).push(best ? n.raw + " ← “" + best + "”" : n.raw);
+  }
+  let verdict, cls, msg;
+  if (!sentences.length || (!cited.length && !contradicted && numbers(claim).length)) {
+    verdict = "INSUFFICIENT — abstain"; cls = "abstain";
+    msg = "Bukti tidak cukup. Jawaban jujur: belum terverifikasi.";
+  } else if (uncited.length && contradicted) {
+    verdict = "CONTRADICTED — guard memblokir"; cls = "blocked";
+    msg = "Sumber menyebut konteks yang sama dengan angka berbeda. Angka tanpa sitasi: " + uncited.join(", ");
+  } else if (uncited.length) {
+    verdict = "INSUFFICIENT — abstain"; cls = "abstain";
+    msg = "Angka tanpa sitasi konteks cocok: " + uncited.join(", ");
+  } else {
+    verdict = "SUPPORTED — guard mengizinkan"; cls = "supported";
+    msg = "Semua angka punya sitasi.";
+  }
+  box.className = cls; box.style.display = "block";
+  box.innerHTML = "<strong>" + verdict + "</strong><p>" + msg + "</p>" +
+    (cited.length ? "<p>Sitasi:<br>" + cited.join("<br>") + "</p>" : "");
+}
+cek();
+</script>
+</body>
+</html>
