@@ -5,12 +5,15 @@ klaim angka yang punya sitasi ke sumber dengan konteks yang cocok.
 Bukti kosong atau tidak cocok berarti **abstain** ("belum
 terverifikasi"), bukan mengarang.
 
-> **Status: prototipe lokal, belum terhubung Future AGI.** Tidak ada
-> akun, API key, atau panggilan jaringan. Lapisan
-> `evaluate / guard / observe` masih implementasi lokal deterministik;
-> adapter Future AGI (`FutureAGIEvalLayer`) sengaja belum diimplementasi
-> dan akan error bila dipanggil, sampai ada persetujuan eksplisit untuk
-> membuat akun dan memakai credits gratisnya.
+> **Status: prototipe lokal, belum terhubung Future AGI.** Akun Future
+> AGI sudah didaftarkan 26 Desember 2026 tetapi masih early-access
+> waitlist: dashboard, API key, dan pembuatan project belum dapat
+> diakses, dan credits signup $10 (ketentuan plan Developer gratis)
+> belum terverifikasi masuk saldo. Kode ini tidak membuat panggilan
+> jaringan. Lapisan `evaluate / guard / observe` masih implementasi
+> lokal deterministik; adapter Future AGI (`FutureAGIEvalLayer`)
+> sengaja belum diimplementasi dan akan error bila dipanggil, sampai
+> akses platform keluar dari waitlist.
 
 ## Masalah yang diselesaikan
 
@@ -84,4 +87,5 @@ dengan evaluate/guard/observe Future AGI pada dataset yang sama.
   parafrase jauh akan abstain.
 - Hanya memeriksa klaim terhadap sumber yang diberikan; tidak menilai
   apakah sumbernya sendiri benar.
-- Belum terhubung Future AGI; belum ada submission hackathon.
+- Belum terhubung Future AGI (akun terdaftar, masih waitlist); belum
+  ada submission hackathon.
